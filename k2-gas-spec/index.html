@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>K2 S.GAS 시공 Spec</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9edf0;
+        --panel: #ffffff;
+        --panel-2: #f4f6f8;
+        --ink: #14181c;
+        --ink-2: #4c565f;
+        --ink-3: #7d8894;
+        --line: #d3dae0;
+        --line-strong: #aeb9c2;
+        --accent: #14181c;
+        --on-accent: #ffffff;
+        --amber: #f7b500;
+        --amber-soft: #fff3d1;
+        --amber-ink: #7a5600;
+        --red: #d92323;
+        --red-soft: #fde8e8;
+        --yellow: #f2c200;
+        --yellow-soft: #fff6cf;
+        --green: #0a9d58;
+        --green-soft: #e2f5ea;
+        --shadow: 0 1px 2px rgba(20,24,28,.06), 0 8px 24px -16px rgba(20,24,28,.25);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101315;
+          --panel: #1a1f23;
+          --panel-2: #22282d;
+          --ink: #eef2f5;
+          --ink-2: #b7c1ca;
+          --ink-3: #84919c;
+          --line: #30383f;
+          --line-strong: #48545e;
+          --accent: #eef2f5;
+          --on-accent: #14181c;
+          --amber-soft: #3d2f05;
+          --amber-ink: #ffcf4d;
+          --red: #f04444;
+          --red-soft: #3a1717;
+          --yellow-soft: #38300a;
+          --green: #2fbf71;
+          --green-soft: #123324;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        line-height: 1.45;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 14px 28px; }
+
+      /* ---------- header / controls ---------- */
+      .head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 2px 2px 14px; }
+      .head h1 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+      .head .meta { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-left: auto; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .head .meta b { color: var(--ink); }
+      .rev-badge {
+        display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+        background: var(--panel); border: 1.5px solid var(--line-strong); border-radius: 999px;
+        padding: 5px 11px; font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+        box-shadow: var(--shadow);
+      }
+      .rev-badge b { font-size: 13px; font-weight: 800; letter-spacing: .01em; }
+
+      .controls {
+        position: sticky; top: 0; z-index: 20;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        padding: 10px 0 12px; margin: -6px 0 6px;
+      }
+      .searchbox {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--panel); border: 1.5px solid var(--line-strong);
+        border-radius: var(--radius); padding: 0 8px 0 16px;
+        box-shadow: var(--shadow);
+      }
+      .searchbox:focus-within { border-color: var(--ink); }
+      .searchbox svg { flex: none; color: var(--ink-3); }
+      .searchbox input {
+        flex: 1; min-width: 0; height: 54px; border: 0; outline: 0; background: transparent;
+        font: inherit; font-size: 17px; font-weight: 600; color: var(--ink);
+      }
+      .searchbox input::placeholder { color: var(--ink-3); font-weight: 500; }
+      .searchbox input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+      .clear-btn {
+        flex: none; width: 38px; height: 38px; border-radius: 10px; border: 0;
+        background: var(--panel-2); color: var(--ink-2); font-size: 17px; cursor: pointer;
+        display: none; align-items: center; justify-content: center;
+      }
+      .clear-btn.show { display: flex; }
+
+      .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .filter-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        border: 1.5px solid var(--line); background: var(--panel); color: var(--ink-2);
+        border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+        min-height: 42px;
+      }
+      .filter-btn .dot { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+      .filter-btn .cnt { font-size: 12.5px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+      .filter-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+      .filter-btn[aria-pressed="true"] .cnt { color: var(--on-accent); opacity: .65; }
+
+      .status { margin: 14px 2px 10px; font-size: 13.5px; color: var(--ink-2); }
+      .status b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .status .q { font-weight: 700; color: var(--ink); }
+
+      /* ---------- table (desktop) ---------- */
+      .table-shell { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+      table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      thead th {
+        text-align: left; font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
+        color: var(--ink-2); background: var(--panel-2);
+        padding: 11px 12px; border-bottom: 1.5px solid var(--line-strong); white-space: nowrap;
+      }
+      thead th.c, tbody td.c { text-align: center; }
+      tbody td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+      tbody tr:last-child td { border-bottom: 0; }
+      tbody tr:hover td { background: var(--panel-2); }
+
+      .group-badge {
+        display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+        font-size: 12.5px; font-weight: 800; border-radius: 7px; padding: 4px 9px; line-height: 1.25;
+      }
+      .group-badge small { font-weight: 600; opacity: .75; font-size: 11px; }
+      .g-Flammable { background: var(--red); color: #fff; }
+      .g-Corrosive { background: var(--yellow); color: #1a1a1a; }
+      .g-Inert { background: var(--green); color: #fff; }
+      .g-Precursor { background: var(--red); color: #fff; }
+
+      .formula { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 15px; white-space: nowrap; }
+      .name-ko { font-weight: 600; word-break: keep-all; }
+      .name-ko.empty { color: var(--ink-3); font-weight: 500; }
+      .tube { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; white-space: nowrap; color: var(--ink-2); }
+      .tube-size { font-weight: 700; color: var(--red); white-space: nowrap; font-size: 13.5px; }
+      .dash { color: var(--ink-3); }
+      .yes {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 30px; height: 30px; border-radius: 9px;
+        background: var(--amber); color: #1a1a1a; font-weight: 800; font-size: 15px;
+      }
+      .no { color: var(--ink-3); }
+      .gasket {
+        display: inline-block; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-weight: 700; font-size: 13.5px; border-radius: 7px; padding: 4px 10px;
+        background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
+      }
+      .gasket.sus { background: var(--amber-soft); border-color: var(--amber); color: var(--amber-ink); }
+
+      .note-badge {
+        display: inline-block; white-space: nowrap; font-size: 12.5px; font-weight: 800;
+        border-radius: 7px; padding: 4px 9px; line-height: 1.3;
+      }
+      .note-red { background: var(--red); color: #fff; }
+      .note-yellow { background: var(--yellow); color: #1a1a1a; }
+
+      .empty { padding: 52px 20px; text-align: center; color: var(--ink-2); }
+      .empty .big { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+      .empty button {
+        margin-top: 16px; border: 0; border-radius: 10px; padding: 10px 18px; min-height: 42px;
+        background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 700; cursor: pointer;
+      }
+
+      footer { margin-top: 18px; padding: 0 2px; font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
+
+      /* ---------- mobile: rows become cards ---------- */
+      @media (max-width: 859px) {
+        .wrap { padding: 14px 12px 24px; }
+        .head h1 { font-size: 20px; }
+        .table-shell { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+        table, tbody, tr, td { display: block; }
+        thead { display: none; }
+        tbody tr {
+          background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+          box-shadow: var(--shadow); padding: 14px 16px 12px; margin-bottom: 10px;
+          border-left: 6px solid var(--line-strong);
+        }
+        tbody tr.row-Flammable, tbody tr.row-Precursor { border-left-color: var(--red); }
+        tbody tr.row-Corrosive { border-left-color: var(--yellow); }
+        tbody tr.row-Inert { border-left-color: var(--green); }
+        tbody td { border: 0; padding: 0; }
+        tbody tr:hover td { background: transparent; }
+        td.cell-head { margin-bottom: 10px; }
+        .card-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .card-title .formula { font-size: 20px; line-height: 1.2; white-space: normal; word-break: break-all; }
+        .card-title .name-ko { font-size: 15px; margin-top: 2px; }
+        .card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+        .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--line); }
+        .spec-grid > div { padding: 9px 0 7px; border-bottom: 1px solid var(--line); }
+        .spec-grid > div:nth-child(odd) { padding-right: 12px; }
+        .spec-grid > div:nth-last-child(-n+2) { border-bottom: 0; padding-bottom: 2px; }
+        .spec-label { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; color: var(--ink-3); margin-bottom: 3px; }
+        .spec-value { font-size: 15px; font-weight: 600; min-height: 30px; display: flex; align-items: center; }
+        .spec-value .tube { font-size: 14.5px; color: var(--ink); }
+        .filters { gap: 6px; }
+        .filter-btn { padding: 7px 11px; font-size: 13.5px; gap: 6px; }
+        .filter-btn .sub { display: none; }
+      }
+      @media (min-width: 860px) {
+        .card-title, .spec-grid { display: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="head">
+        <h1>가스명 검색</h1>
+        <div class="meta">
+          <span>전체 <b id="total-count">68</b>종</span>
+          <span class="rev-badge">스펙 기준 <b id="spec-rev">Rev1_26.10.27</b></span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="searchbox">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input id="search" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="화학식 또는 제품명 검색 (예: SiH4, 실란)" aria-label="화학식 또는 제품명 검색" />
+          <button class="clear-btn" id="clear" type="button" aria-label="검색어 지우기">✕</button>
+        </label>
+
+        <div class="filters" id="filters" role="group" aria-label="구분 필터"></div>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>화학식</th>
+              <th>제품명</th>
+              <th>TUBE 재질</th>
+              <th>TUBE SIZE (H/up)</th>
+              <th class="c">히터</th>
+              <th class="c">저압</th>
+              <th class="c">GASKET</th>
+              <th>특이사항</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>
+          <div class="big">검색 결과가 없습니다</div>
+          <div>화학식이나 제품명을 다르게 입력해 보세요.</div>
+          <button type="button" id="reset">전체 목록 보기</button>
+        </div>
+      </div>
+
+      <footer>원본: K2 S.GAS 시공 Spec_SHEET <span id="footer-rev">Rev1_26.10.27</span> (㈜위테크). 시공 전 원본 시트와 대조해 확인하세요.</footer>
+    </main>
+
+    <script>
+      var DATA = [{"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "NH3", "name_ko": "암모니아", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": true, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "1%PH3/N2", "name_ko": "1%포스핀/질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "SUS", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "DCS (SiH2Cl2)", "name_ko": "디클로로실란", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": true, "low_pressure": true, "gasket": "NI", "notes": "자연발화성"}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "CO", "name_ko": "일산화탄소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "SUS", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "C4F6", "name_ko": "헥사플루오로-1,3-부타디엔", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": true, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "SiH4", "name_ko": "실란", "tube_material": "316 EP (S/M)", "tube_size": "1/4\" * 1/2\" (이중관)", "heater": false, "low_pressure": false, "gasket": "NI", "notes": "자연발화성"}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "Si2H6", "name_ko": "디실란", "tube_material": "316 EP (S/M)", "tube_size": "1/4\" * 1/2\" (이중관)", "heater": false, "low_pressure": false, "gasket": "NI", "notes": "자연발화성"}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "COS", "name_ko": "황화카르보닐", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "SUS", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "0.1%B2H6/N2", "name_ko": "0.1%디보란/질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "SUS", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "5%B2H6/N2", "name_ko": "5%디보란/질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "SUS", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "10%GeH4/H2", "name_ko": "10%게르마늄/수소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "CH2F2", "name_ko": "이불화메탄", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "CH3F", "name_ko": "할로카본 41", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "C3H6", "name_ko": "프로필렌", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "10%CH4/Ar", "name_ko": "10%메탄/아르곤", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "CH4", "name_ko": "메탄", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "TSA", "name_ko": "", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "NI", "notes": ""}, {"group": "Flammable", "group_ko": "가연성·독기연성", "formula": "C2H4", "name_ko": "에틸렌", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "WF6", "name_ko": "육불화텅스텐", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": true, "low_pressure": true, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "NF3", "name_ko": "삼불화질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "F2/Kr/Ne", "name_ko": "불소/크립톤/네온", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "F2/Ar/Ne", "name_ko": "불소/아르곤/네온", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "BCl3", "name_ko": "삼염화붕소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": true, "low_pressure": true, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "HF", "name_ko": "불화수소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": true, "low_pressure": true, "gasket": "NI", "notes": "고독성"}, {"group": "Corrosive", "group_ko": "부식성", "formula": "HCl", "name_ko": "염화수소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "ClF3", "name_ko": "삼불화염소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": true, "low_pressure": true, "gasket": "NI", "notes": "고독성"}, {"group": "Corrosive", "group_ko": "부식성", "formula": "Cl2", "name_ko": "염소", "tube_material": "316 EP (S/M)", "tube_size": "1/4\" * 1/2\" (이중관)", "heater": false, "low_pressure": false, "gasket": "NI", "notes": "고독성"}, {"group": "Corrosive", "group_ko": "부식성", "formula": "HBr", "name_ko": "브롬화수소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "NO", "name_ko": "일산화질소", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": "고독성"}, {"group": "Corrosive", "group_ko": "부식성", "formula": "BF3", "name_ko": "삼불화붕소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "SiF4", "name_ko": "사플루오린화 규소", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": true, "low_pressure": true, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "SiCl4", "name_ko": "사염화규소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": true, "low_pressure": true, "gasket": "NI", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "O3", "name_ko": "오존", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "SUS", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "1%PH3/N2", "name_ko": "1%포스핀/질소", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "SUS", "notes": ""}, {"group": "Corrosive", "group_ko": "부식성", "formula": "20%F2/N2", "name_ko": "20%불소/질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "CF4", "name_ko": "사불화탄소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "4%H2/He", "name_ko": "4%수소/헬륨", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "4%H2/N2", "name_ko": "4%수소/질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "CHF3", "name_ko": "삼불화메탄", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "C4F8", "name_ko": "팔불화시클로부탄", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": true, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "C3F8", "name_ko": "팔불화프로판", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "30%O2/He", "name_ko": "30%산소/헬륨", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "1.2%He/N2", "name_ko": "1.2%헬륨/질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "1.25%Kr/Ne", "name_ko": "1.25%크립톤/네온", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "Ar/Xe/Ne", "name_ko": "아르곤/제논/네온", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "CO2", "name_ko": "이산화탄소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "Kr", "name_ko": "크립톤", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "Xe", "name_ko": "제논", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "N2O", "name_ko": "일산화이질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "0.1%PH3/N2", "name_ko": "0.1%포스핀/질소", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "SUS", "notes": ""}, {"group": "Inert", "group_ko": "불활성", "formula": "SF6", "name_ko": "육불화황", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": false, "gasket": "NI", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "TEOS", "name_ko": "에틸실리케이트", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "1-HEX(C6H12)", "name_ko": "헥산", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "TEB", "name_ko": "트리에틸보레이트(붕산염)", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "TEPO", "name_ko": "트리에틸포스페이트(인삼염)", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "LTO520", "name_ko": "엘티오520", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "TDMAT", "name_ko": "테트라키스티타늄", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": true, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "DIPAS", "name_ko": "디이소프로필아미노실란", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "HCDS", "name_ko": "헥사클로로디실란", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "4MS", "name_ko": "테트라메틸실란", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "OMCTS", "name_ko": "옥타메틸시클로테트라실록산", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "SFA-1", "name_ko": "", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "ECH", "name_ko": "에틸사이클로헥산", "tube_material": "316 EP (S/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "TiCl4", "name_ko": "사염화티탄", "tube_material": "316 EP (D/M)", "tube_size": "", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": ""}, {"group": "Precursor", "group_ko": "DTLR", "formula": "TMA", "name_ko": "트리메틸알루미늄", "tube_material": "316 EP (D/M)", "tube_size": "1/4\" * 1/2\" (이중관)", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": "자연발화성"}, {"group": "Precursor", "group_ko": "DTLR", "formula": "TEMAH", "name_ko": "테트라키스하프늄", "tube_material": "316 EP (D/M)", "tube_size": "1/4\" * 1/2\" (이중관)", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": "금수성,부식성"}, {"group": "Precursor", "group_ko": "DTLR", "formula": "HPKI", "name_ko": "트리에틸알루미늄", "tube_material": "316 EP (D/M)", "tube_size": "1/4\" * 1/2\" (이중관)", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": "자연발화성"}, {"group": "Precursor", "group_ko": "DTLR", "formula": "Trisilane", "name_ko": "트리실란", "tube_material": "316 EP (D/M)", "tube_size": "1/4\" * 1/2\" (이중관)", "heater": false, "low_pressure": true, "gasket": "SUS", "notes": "자연발화성"}];
+
+      var GROUPS = [
+        { key: "all", label: "전체", dot: null },
+        { key: "Flammable", label: "가연성", sub: "Flammable", dot: "var(--red)" },
+        { key: "Corrosive", label: "부식성", sub: "Corrosive", dot: "var(--yellow)" },
+        { key: "Inert", label: "불활성", sub: "Inert", dot: "var(--green)" },
+        { key: "Precursor", label: "Precursor", sub: "DTLR", dot: "var(--red)" }
+      ];
+      var GROUP_LABEL = {
+        Flammable: "가연성",
+        Corrosive: "부식성",
+        Inert: "불활성",
+        Precursor: "Precursor"
+      };
+
+      var state = { q: "", group: "all" };
+
+      var tbody = document.getElementById("tbody");
+      var statusEl = document.getElementById("status");
+      var emptyEl = document.getElementById("empty");
+      var searchEl = document.getElementById("search");
+      var clearBtn = document.getElementById("clear");
+      var filtersEl = document.getElementById("filters");
+
+      // 스펙표가 개정되면 이 값만 바꾸면 우상단 배지와 하단 원본 표기에 함께 반영된다.
+      var SPEC_REVISION = "Rev1_26.10.27";
+      document.getElementById("spec-rev").textContent = SPEC_REVISION;
+      document.getElementById("footer-rev").textContent = SPEC_REVISION;
+      document.getElementById("total-count").textContent = DATA.length;
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function noteBadge(notes) {
+        if (!notes) return '<span class="dash">—</span>';
+        var cls = notes.indexOf("자연발화성") !== -1 ? "note-red" : "note-yellow";
+        return '<span class="note-badge ' + cls + '">' + esc(notes) + "</span>";
+      }
+      function groupBadge(r) {
+        var sub = r.group === "Precursor" ? "DTLR" : r.group;
+        return '<span class="group-badge g-' + r.group + '">' + esc(GROUP_LABEL[r.group] || r.group) +
+          " <small>" + esc(sub) + "</small></span>";
+      }
+      function yesNo(v) {
+        return v ? '<span class="yes" aria-label="적용">○</span>' : '<span class="no" aria-label="미적용">—</span>';
+      }
+      function gasketBadge(g) {
+        return '<span class="gasket' + (g === "SUS" ? " sus" : "") + '">' + esc(g) + "</span>";
+      }
+      function tubeSize(r) {
+        return r.tube_size ? '<span class="tube-size">' + esc(r.tube_size) + "</span>" : '<span class="dash">—</span>';
+      }
+      function nameKo(r) {
+        return r.name_ko
+          ? '<span class="name-ko">' + esc(r.name_ko) + "</span>"
+          : '<span class="name-ko empty">—</span>';
+      }
+
+      function rowHtml(r) {
+        var head =
+          '<div class="card-title"><div>' +
+            '<div class="formula">' + esc(r.formula) + "</div>" +
+            '<div>' + nameKo(r) + "</div>" +
+          '</div><div class="card-badges">' + groupBadge(r) +
+            (r.notes ? noteBadge(r.notes) : "") +
+          "</div></div>" +
+          '<div class="spec-grid">' +
+            '<div><div class="spec-label">TUBE 재질</div><div class="spec-value"><span class="tube">' + esc(r.tube_material) + "</span></div></div>" +
+            '<div><div class="spec-label">TUBE SIZE (H/up)</div><div class="spec-value">' + tubeSize(r) + "</div></div>" +
+            '<div><div class="spec-label">히터</div><div class="spec-value">' + yesNo(r.heater) + "</div></div>" +
+            '<div><div class="spec-label">저압</div><div class="spec-value">' + yesNo(r.low_pressure) + "</div></div>" +
+            '<div><div class="spec-label">GASKET</div><div class="spec-value">' + gasketBadge(r.gasket) + "</div></div>" +
+            '<div><div class="spec-label">특이사항</div><div class="spec-value">' + noteBadge(r.notes) + "</div></div>" +
+          "</div>";
+
+        return '<tr class="row-' + r.group + '">' +
+          '<td class="cell-head">' + head +
+            '<span class="desktop-only">' + groupBadge(r) + "</span></td>" +
+          '<td class="desktop-cell"><span class="formula">' + esc(r.formula) + "</span></td>" +
+          '<td class="desktop-cell">' + nameKo(r) + "</td>" +
+          '<td class="desktop-cell"><span class="tube">' + esc(r.tube_material) + "</span></td>" +
+          '<td class="desktop-cell">' + tubeSize(r) + "</td>" +
+          '<td class="desktop-cell c">' + yesNo(r.heater) + "</td>" +
+          '<td class="desktop-cell c">' + yesNo(r.low_pressure) + "</td>" +
+          '<td class="desktop-cell c">' + gasketBadge(r.gasket) + "</td>" +
+          '<td class="desktop-cell">' + noteBadge(r.notes) + "</td>" +
+        "</tr>";
+      }
+
+      function matches(r) {
+        if (state.group !== "all" && r.group !== state.group) return false;
+        var q = state.q.trim().toLowerCase();
+        if (!q) return true;
+        return r.formula.toLowerCase().indexOf(q) !== -1 ||
+               (r.name_ko || "").toLowerCase().indexOf(q) !== -1;
+      }
+
+      function render() {
+        var rows = DATA.filter(matches);
+        tbody.innerHTML = rows.map(rowHtml).join("");
+        emptyEl.hidden = rows.length > 0;
+
+        var q = state.q.trim();
+        var groupLabel = state.group === "all" ? "전체" : (GROUP_LABEL[state.group] || state.group);
+        if (q) {
+          statusEl.innerHTML = '<span class="q">“' + esc(q) + '”</span> 검색 결과 <b>' + rows.length + "</b>종" +
+            (state.group !== "all" ? " · " + esc(groupLabel) + " 구분" : "");
+        } else if (state.group !== "all") {
+          statusEl.innerHTML = esc(groupLabel) + " 구분 <b>" + rows.length + "</b>종";
+        } else {
+          statusEl.innerHTML = "전체 <b>" + rows.length + "</b>종";
+        }
+        clearBtn.classList.toggle("show", q.length > 0);
+      }
+
+      // filters
+      GROUPS.forEach(function (g) {
+        var count = g.key === "all" ? DATA.length : DATA.filter(function (r) { return r.group === g.key; }).length;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-btn";
+        btn.setAttribute("aria-pressed", g.key === state.group ? "true" : "false");
+        btn.dataset.group = g.key;
+        btn.innerHTML = (g.dot ? '<span class="dot" style="background:' + g.dot + '"></span>' : "") +
+          esc(g.label) + (g.sub ? ' <span class="cnt sub">' + esc(g.sub) + "</span>" : "") +
+          ' <span class="cnt">' + count + "</span>";
+        btn.addEventListener("click", function () {
+          state.group = g.key;
+          filtersEl.querySelectorAll(".filter-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.dataset.group === state.group ? "true" : "false");
+          });
+          render();
+        });
+        filtersEl.appendChild(btn);
+      });
+
+      searchEl.addEventListener("input", function () {
+        state.q = searchEl.value;
+        render();
+      });
+      clearBtn.addEventListener("click", function () {
+        searchEl.value = "";
+        state.q = "";
+        render();
+        searchEl.focus();
+      });
+      document.getElementById("reset").addEventListener("click", function () {
+        searchEl.value = "";
+        state.q = "";
+        state.group = "all";
+        filtersEl.querySelectorAll(".filter-btn").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.dataset.group === "all" ? "true" : "false");
+        });
+        render();
+      });
+
+      render();
+    </script>
+    <style>
+      @media (max-width: 859px) {
+        .desktop-cell, .desktop-only { display: none !important; }
+      }
+    </style>
+  </body>
+</html>
