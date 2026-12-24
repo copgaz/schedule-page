@@ -237,6 +237,8 @@
       }
       .guide .sc .cnt { color: var(--ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
 
+      .updated-note { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
       footer {
         margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line);
         font-size: 12.5px; color: var(--ink-3); line-height: 1.6;
@@ -251,6 +253,7 @@
           <span class="sheet-badge">설치 · 철거 · NRD-K 설치</span>
           <span>전체 <b id="total-count"></b>행</span>
         </div>
+        <p class="updated-note">업데이트 12월 24일 19:12 (12월 15일 메일 파일 기준)</p>
       </div>
 
       <div class="controls" id="controls">
@@ -565,6 +568,27 @@
       syncControlsHeight();
 
       render();
+    </script>
+    <script>
+      (function () {
+        if (!/\.github\.io$/.test(location.hostname)) return;
+        var cur = document.querySelector(".updated-note");
+        if (!cur) return;
+        var stamp = cur.textContent.trim();
+        fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            var m = html.match(/class="updated-note">([^<]+)</);
+            if (m && m[1].trim() !== stamp) {
+              var key = "fresh-reload-" + m[1].trim();
+              if (!sessionStorage.getItem(key)) {
+                sessionStorage.setItem(key, "1");
+                location.replace(location.pathname + "?v=" + Date.now());
+              }
+            }
+          })
+          .catch(function () {});
+      })();
     </script>
   </body>
 </html>
