@@ -237,7 +237,7 @@
       }
       .guide .sc .cnt { color: var(--ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-      .updated-note { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); }
+      .updated-note { flex-basis: 100%; margin: 0; font-size: 12.5px; color: var(--ink-3); }
 
       footer {
         margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line);
@@ -250,7 +250,6 @@
       <div class="head">
         <h1>설비연결표 검색</h1>
         <div class="meta">
-          <span class="sheet-badge">설치 · 철거 · NRD-K 설치</span>
           <span>전체 <b id="total-count"></b>행</span>
         </div>
         <p class="updated-note">업데이트 12월 24일 19:12 (12월 15일 메일 파일 기준)</p>
@@ -331,7 +330,7 @@
         b.dataset.sheet = f.sheet;
         b.setAttribute("aria-pressed", f.sheet === -1 ? "true" : "false");
         b.innerHTML = (f.color ? '<span class="dot" style="background:' + f.color + '"></span>' : "")
-          + esc(f.label) + ' <span class="cnt">' + f.cnt.toLocaleString("ko-KR") + "</span>";
+          + esc(f.label);
         b.addEventListener("click", function () {
           state.sheet = f.sheet;
           state.shown = PAGE;
@@ -486,8 +485,7 @@
           + '<div class="sheet-counts">';
         SHEETS.forEach(function (s, i) {
           html += '<button class="sc" type="button" data-sheet="' + i + '">'
-            + '<span class="tag tag-' + i + '">' + esc(s) + "</span>"
-            + '<span class="cnt">' + counts[i].toLocaleString("ko-KR") + "행</span></button>";
+            + '<span class="tag tag-' + i + '">' + esc(s) + "</span></button>";
         });
         html += "</div></div>";
         resultsEl.innerHTML = html;
