@@ -1099,5 +1099,26 @@
         }
       }
     </script>
+    <script>
+      (function () {
+        if (!/\.github\.io$/.test(location.hostname)) return;
+        var cur = document.querySelector(".updated-note");
+        if (!cur) return;
+        var stamp = cur.textContent.trim();
+        fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            var m = html.match(/class="updated-note">([^<]+)</);
+            if (m && m[1].trim() !== stamp) {
+              var key = "fresh-reload-" + m[1].trim();
+              if (!sessionStorage.getItem(key)) {
+                sessionStorage.setItem(key, "1");
+                location.replace(location.pathname + "?v=" + Date.now());
+              }
+            }
+          })
+          .catch(function () {});
+      })();
+    </script>
   </body>
 </html>
